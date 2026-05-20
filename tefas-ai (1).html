@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TEFAS AI">
+<title>TEFAS AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f1e;
+  --card: #111827;
+  --border: #1e2d45;
+  --accent: #00e5a0;
+  --accent2: #3b82f6;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --muted: #64748b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+header { padding: 20px 16px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.logo span { color: var(--accent); }
+.total-badge { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); }
+nav { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav button { flex: 1; min-width: 70px; padding: 12px 8px; background: none; border: none; color: var(--muted); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+main { flex: 1; overflow-y: auto; padding: 16px; }
+.tab { display: none; }
+.tab.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.card h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.fund-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.fund-row:last-child { border-bottom: none; }
+.fund-code { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 15px; color: var(--accent); }
+.fund-name { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.fund-value { text-align: right; }
+.fund-amount { font-size: 14px; font-weight: 600; }
+.fund-weight { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.weight-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 6px; }
+.weight-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.5s; }
+.del-btn { background: none; border: none; color: var(--danger); font-size: 18px; cursor: pointer; padding: 4px 8px; margin-left: 8px; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+input, select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: 14px; margin-bottom: 10px; outline: none; }
+input:focus, select:focus { border-color: var(--accent); }
+.btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: var(--border); color: var(--text); margin-top: 8px; }
+.quick-funds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.quick-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.quick-btn:hover { background: var(--accent); color: #000; }
+.alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid; }
+.alert-warn { background: rgba(245,158,11,0.1); border-color: var(--warn); }
+.alert-info { background: rgba(59,130,246,0.1); border-color: var(--accent2); }
+.alert-good { background: rgba(0,229,160,0.1); border-color: var(--accent); }
+.alert-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.alert-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.period-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.period-title { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+.period-date { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+.perf-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; }
+.perf-pos { color: var(--accent); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.perf-neg { color: var(--danger); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.season-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.month-cell { padding: 8px 4px; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 600; }
+.month-strong { background: rgba(0,229,160,0.2); color: var(--accent); }
+.month-weak { background: rgba(239,68,68,0.15); color: var(--danger); }
+.month-neutral { background: var(--border); color: var(--muted); }
+.ai-messages { min-height: 200px; max-height: 350px; overflow-y: auto; margin-bottom: 12px; }
+.msg { padding: 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.6; }
+.msg-user { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); text-align: right; }
+.msg-ai { background: var(--card); border: 1px solid var(--border); }
+.msg-ai strong { color: var(--accent); }
+.quick-questions { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.q-btn { padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: 12px; cursor: pointer; text-align: left; transition: all 0.2s; }
+.q-btn:hover { border-color: var(--accent); color: var(--accent); }
+.input-row { display: flex; gap: 8px; }
+.input-row input { margin-bottom: 0; flex: 1; }
+.send-btn { padding: 12px 16px; background: var(--accent); border: none; border-radius: 8px; color: #000; font-weight: 700; cursor: pointer; font-size: 18px; }
+.loading { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+.tag-buy { background: rgba(0,229,160,0.2); color: var(--accent); }
+.tag-sell { background: rgba(239,68,68,0.2); color: var(--danger); }
+.tag-wait { background: rgba(245,158,11,0.2); color: var(--warn); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+.stat-val { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--accent); }
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">TEFAS <span>AI</span></div>
+    <div class="total-badge" id="totalBadge">₺0</div>
+  </header>
+  <nav>
+    <button class="active" onclick="showTab('basket')">🗂 Sepet</button>
+    <button onclick="showTab('add')">➕ Ekle</button>
+    <button onclick="showTab('alerts')">🔔 Uyarılar</button>
+    <button onclick="showTab('periods')">📈 Dönemler</button>
+    <button onclick="showTab('season')">🗓 Mevsim</button>
+    <button onclick="showTab('ai')">🤖 AI</button>
+  </nav>
+  <main>
+
+    <!-- SEPET -->
+    <div id="tab-basket" class="tab active">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-val" id="statCount">0</div><div class="stat-lbl">Fon Sayısı</div></div>
+        <div class="stat-box"><div class="stat-val" id="statTotal">₺0</div><div class="stat-lbl">Toplam Değer</div></div>
+      </div>
+      <div class="card">
+        <h3>Fonlarım</h3>
+        <div id="fundList"><div class="empty-state"><div class="icon">📭</div><div>Henüz fon eklenmedi</div></div></div>
+      </div>
+    </div>
+
+    <!-- FON EKLE -->
+    <div id="tab-add" class="tab">
+      <div class="card">
+        <h3>Hızlı Ekle</h3>
+        <div class="quick-funds">
+          <button class="quick-btn" onclick="quickAdd('YAY','Yapı Kredi Altın','Altın')">YAY</button>
+          <button class="quick-btn" onclick="quickAdd('AFT','Ata Altın','Altın')">AFT</button>
+          <button class="quick-btn" onclick="quickAdd('GAU','Garanti Altın','Altın')">GAU</button>
+          <button class="quick-btn" onclick="quickAdd('BIH','Bizim Hisse','Hisse')">BIH</button>
+          <button class="quick-btn" onclick="quickAdd('TTE','TEB Tahvil','Tahvil')">TTE</button>
+          <button class="quick-btn" onclick="quickAdd('ATA','Ata Değişken','Değişken')">ATA</button>
+          <button class="quick-btn" onclick="quickAdd('MAC','Maxis Çoklu','Çoklu')">MAC</button>
+          <button class="quick-btn" onclick="quickAdd('GBF','Gedik Borsa','Hisse')">GBF</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Manuel Ekle</h3>
+        <input type="text" id="inCode" placeholder="Fon Kodu (örn: YAY)" style="text-transform:uppercase">
+        <input type="text" id="inName" placeholder="Fon Adı">
+        <select id="inCat">
+          <option value="Altın">🥇 Altın</option>
+          <option value="Hisse">📊 Hisse</option>
+          <option value="Tahvil">📋 Tahvil</option>
+          <option value="Değişken">🔄 Değişken</option>
+          <option value="Para Piyasası">💵 Para Piyasası</option>
+          <option value="Çoklu">🎯 Çoklu Varlık</option>
+        </select>
+        <input type="number" id="inPrice" placeholder="Alış Fiyatı (₺)" step="0.01">
+        <input type="number" id="inQty" placeholder="Adet / Pay Sayısı" step="0.01">
+        <button class="btn btn-primary" onclick="addFund()">Fonu Ekle</button>
+      </div>
+    </div>
+
+    <!-- UYARILAR -->
+    <div id="tab-alerts" class="tab">
+      <div class="alert alert-warn">
+        <div class="alert-title">⚠️ Mayıs Zayıflığı</div>
+        <div class="alert-text">Tarihsel olarak Mayıs-Haziran döneminde hisse fonları zayıf seyreder. 2018, 2021 ve 2022'de bu dönemde hisse fonları ortalama -%8 ile -%15 geriledi.</div>
+      </div>
+      <div class="alert alert-good">
+        <div class="alert-title">✅ Altın Yaz Sezonu</div>
+        <div class="alert-text">Temmuz-Eylül döneminde altın fonları tarihsel olarak güçlü seyreder. 2020-2024 ortalamasında bu dönemde altın fonları +%12 ile +%20 arasında değer kazandı.</div>
+      </div>
+      <div class="alert alert-info">
+        <div class="alert-title">ℹ️ Faiz İndirim Süreci</div>
+        <div class="alert-text">TCMB faiz indirim döngüsünde. Benzer dönemlerde (2020, 2013) tahvil ve değişken fonlar yüksek getiri sağladı. Tahvil ağırlığını artırmak değerlendirilebilir.</div>
+      </div>
+      <div class="alert alert-warn">
+        <div class="alert-title">⚠️ Kur Riski</div>
+        <div class="alert-text">Seçim öncesi ve sonrası dönemlerde (2018, 2023) kur oynaklığı arttı. Dolar/TL bazlı fonlar bu dönemlerde koruyucu rol oynadı.</div>
+      </div>
+      <button class="btn btn-secondary" onclick="getAIAlerts()">🤖 AI ile Sepetime Özel Uyarı Al</button>
+      <div id="aiAlertResult"></div>
+    </div>
+
+    <!-- DÖNEMLER -->
+    <div id="tab-periods" class="tab">
+      <div class="period-card">
+        <div class="period-title">🔥 2021-22 Enflasyon Zirvesi</div>
+        <div class="period-date">Kas 2021 – Haz 2022 | Enflasyon %85'e ulaştı</div>
+        <div class="perf-row"><span>Altın Fonları</span><span class="perf-pos">+%127</span></div>
+        <div class="perf-row"><span>Para Piyasası</span><span class="perf-pos">+%45</span></div>
+        <div class="perf-row"><span>Hisse Fonları</span><span class="perf-pos">+%89</span></div>
+        <div class="perf-row"><span>Tahvil Fonları</span><span class="perf-neg">-%12</span></div>
+      </div>
+      <div class="period-card">
+        <div class="period-title">🏦 2023 Ortodoks Dönüşüm</div>
+        <div class="period-date">Haz 2023 – Ara 2023 | Faiz %8.5'ten %42.5'e çıktı</div>
+        <div class="perf-row"><span>Para Piyasası</span><span class="perf-pos">+%52</span></div>
+        <div class="perf-row"><span>Tahvil Fonları</span><span class="perf-pos">+%38</span></div>
+        <div class="perf-row"><span>Altın Fonları</span><span class="perf-pos">+%31</span></div>
+        <div class="perf-row"><span>Hisse Fonları</span><span class="perf-neg">-%8</span></div>
+      </div>
+      <div class="period-card">
+        <div class="period-title">💸 2018 Döviz Krizi</div>
+        <div class="period-date">Ağu 2018 – Kas 2018 | USD/TL 3.8'den 7'ye fırladı</div>
+        <div class="perf-row"><span>Altın Fonları</span><span class="perf-pos">+%68</span></div>
+        <div class="perf-row"><span>Dövizli Fonlar</span><span class="perf-pos">+%55</span></div>
+        <div class="perf-row"><span>Hisse Fonları</span><span class="perf-neg">-%34</span></div>
+        <div class="perf-row"><span>Tahvil Fonları</span><span class="perf-neg">-%18</span></div>
+      </div>
+      <div class="period-card">
+        <div class="period-title">🦠 2020 Covid Şoku</div>
+        <div class="period-date">Mar 2020 – Haz 2020</div>
+        <div class="perf-row"><span>Altın Fonları</span><span class="perf-pos">+%42</span></div>
+        <div class="perf-row"><span>Tahvil Fonları</span><span class="perf-pos">+%18</span></div>
+        <div class="perf-row"><span>Hisse Fonları</span><span class="perf-neg">-%22</span></div>
+        <div class="perf-row"><span>Para Piyasası</span><span class="perf-pos">+%9</span></div>
+      </div>
+      <div class="period-card">
+        <div class="period-title">📈 2024 Normalleşme</div>
+        <div class="period-date">Oca 2024 – Ara 2024</div>
+        <div class="perf-row"><span>Hisse Fonları</span><span class="perf-pos">+%78</span></div>
+        <div class="perf-row"><span>Altın Fonları</span><span class="perf-pos">+%44</span></div>
+        <div class="perf-row"><span>Tahvil Fonları</span><span class="perf-pos">+%41</span></div>
+        <div class="perf-row"><span>Para Piyasası</span><span class="perf-pos">+%36</span></div>
+      </div>
+    </div>
+
+    <!-- MEVSİM -->
+    <div id="tab-season" class="tab">
+      <div class="card">
+        <h3>Altın Fonları — Aylık Güç Endeksi</h3>
+        <div class="season-grid">
+          <div class="month-cell month-neutral">OCA<br>⚪</div>
+          <div class="month-cell month-neutral">ŞUB<br>⚪</div>
+          <div class="month-cell month-weak">MAR<br>🔴</div>
+          <div class="month-cell month-neutral">NİS<br>⚪</div>
+          <div class="month-cell month-neutral">MAY<br>⚪</div>
+          <div class="month-cell month-strong">HAZ<br>🟢</div>
+          <div class="month-cell month-strong">TEM<br>🟢</div>
+          <div class="month-cell month-strong">AĞU<br>🟢</div>
+          <div class="month-cell month-strong">EYL<br>🟢</div>
+          <div class="month-cell month-neutral">EKİ<br>⚪</div>
+          <div class="month-cell month-weak">KAS<br>🔴</div>
+          <div class="month-cell month-neutral">ARA<br>⚪</div>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">🟢 Güçlü • ⚪ Nötr • 🔴 Zayıf — 2015-2024 TEFAS verileri ortalaması</p>
+      </div>
+      <div class="card">
+        <h3>Hisse Fonları — Aylık Güç Endeksi</h3>
+        <div class="season-grid">
+          <div class="month-cell month-strong">OCA<br>🟢</div>
+          <div class="month-cell month-strong">ŞUB<br>🟢</div>
+          <div class="month-cell month-strong">MAR<br>🟢</div>
+          <div class="month-cell month-neutral">NİS<br>⚪</div>
+          <div class="month-cell month-weak">MAY<br>🔴</div>
+          <div class="month-cell month-weak">HAZ<br>🔴</div>
+          <div class="month-cell month-neutral">TEM<br>⚪</div>
+          <div class="month-cell month-neutral">AĞU<br>⚪</div>
+          <div class="month-cell month-strong">EYL<br>🟢</div>
+          <div class="month-cell month-strong">EKİ<br>🟢</div>
+          <div class="month-cell month-strong">KAS<br>🟢</div>
+          <div class="month-cell month-strong">ARA<br>🟢</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tahvil Fonları — Aylık Güç Endeksi</h3>
+        <div class="season-grid">
+          <div class="month-cell month-strong">OCA<br>🟢</div>
+          <div class="month-cell month-neutral">ŞUB<br>⚪</div>
+          <div class="month-cell month-neutral">MAR<br>⚪</div>
+          <div class="month-cell month-strong">NİS<br>🟢</div>
+          <div class="month-cell month-neutral">MAY<br>⚪</div>
+          <div class="month-cell month-neutral">HAZ<br>⚪</div>
+          <div class="month-cell month-neutral">TEM<br>⚪</div>
+          <div class="month-cell month-weak">AĞU<br>🔴</div>
+          <div class="month-cell month-neutral">EYL<br>⚪</div>
+          <div class="month-cell month-strong">EKİ<br>🟢</div>
+          <div class="month-cell month-strong">KAS<br>🟢</div>
+          <div class="month-cell month-strong">ARA<br>🟢</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div id="tab-ai" class="tab">
+      <div class="quick-questions">
+        <button class="q-btn" onclick="askAI('Bugün hangi tarihi döneme benziyor? Sepetim için ne yapmalıyım?')">📊 Bugün hangi döneme benziyor?</button>
+        <button class="q-btn" onclick="askAI('Ekonomik kriz gelirse sepetimi nasıl koruyabilirim?')">🛡️ Kriz gelirse sepetimi koru</button>
+        <button class="q-btn" onclick="askAI('Bu ay mevsimsel olarak hangi fonlar fırsatlı?')">🗓️ Bu ay mevsimsel fırsat var mı?</button>
+        <button class="q-btn" onclick="askAI('Sepetimin risk dağılımını analiz et')">⚖️ Risk dağılımını analiz et</button>
+        <button class="q-btn" onclick="askAI('TCMB faiz politikasına göre sepetimi optimize et')">🏦 Faiz politikasına göre optimize et</button>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="msg msg-ai">Merhaba! Ben TEFAS AI asistanınım. 2015-2025 arası Türkiye fon piyasası verilerine ve güncel ekonomi haberlerine dayanarak seni yönlendiririm. Sepetini ekle, sorularını sor!</div>
+      </div>
+      <div class="input-row">
+        <input type="text" id="aiInput" placeholder="Sorunuzu yazın..." onkeypress="if(event.key==='Enter')sendAI()">
+        <button class="send-btn" onclick="sendAI()">➤</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const CLAUDE_API = 'https://api.anthropic.com/v1/messages';
+let funds = [];
+
+// Storage
+async function save() {
+  try { await window.storage?.set('tefas_funds', JSON.stringify(funds)); } catch(e) {}
+  localStorage.setItem('tefas_funds', JSON.stringify(funds));
+}
+async function load() {
+  try {
+    const r = await window.storage?.get('tefas_funds');
+    if (r?.value) { funds = JSON.parse(r.value); render(); return; }
+  } catch(e) {}
+  const local = localStorage.getItem('tefas_funds');
+  if (local) { funds = JSON.parse(local); render(); }
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function quickAdd(code, name, cat) {
+  document.getElementById('inCode').value = code;
+  document.getElementById('inName').value = name;
+  document.getElementById('inCat').value = cat;
+  showTab('add');
+  document.querySelectorAll('nav button')[1].classList.remove('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('nav button')[1].classList.add('active');
+}
+
+function addFund() {
+  const code = document.getElementById('inCode').value.trim().toUpperCase();
+  const name = document.getElementById('inName').value.trim();
+  const cat = document.getElementById('inCat').value;
+  const price = parseFloat(document.getElementById('inPrice').value) || 0;
+  const qty = parseFloat(document.getElementById('inQty').value) || 0;
+  if (!code || !name) { alert('Fon kodu ve adı zorunlu!'); return; }
+  if (funds.find(f => f.code === code)) { alert('Bu fon zaten sepette!'); return; }
+  funds.push({ code, name, cat, price, qty, value: price * qty, added: new Date().toLocaleDateString('tr-TR') });
+  save(); render();
+  document.getElementById('inCode').value = '';
+  document.getElementById('inName').value = '';
+  document.getElementById('inPrice').value = '';
+  document.getElementById('inQty').value = '';
+  showTabByIndex(0);
+}
+
+function showTabByIndex(i) {
+  const tabs = ['basket','add','alerts','periods','season','ai'];
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabs[i]).classList.add('active');
+  document.querySelectorAll('nav button')[i].classList.add('active');
+}
+
+function removeFund(code) {
+  funds = funds.filter(f => f.code !== code);
+  save(); render();
+}
+
+function render() {
+  const total = funds.reduce((s, f) => s + (f.value || 0), 0);
+  document.getElementById('totalBadge').textContent = total > 0 ? '₺' + total.toLocaleString('tr-TR') : '₺0';
+  document.getElementById('statCount').textContent = funds.length;
+  document.getElementById('statTotal').textContent = total > 0 ? '₺' + Math.round(total).toLocaleString('tr-TR') : '₺0';
+  const list = document.getElementById('fundList');
+  if (funds.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📭</div><div>Henüz fon eklenmedi</div></div>';
+    return;
+  }
+  list.innerHTML = funds.map(f => {
+    const w = total > 0 ? Math.round((f.value / total) * 100) : 0;
+    return `<div class="fund-row">
+      <div>
+        <div class="fund-code">${f.code}</div>
+        <div class="fund-name">${f.name} • ${f.cat}</div>
+        <div class="weight-bar"><div class="weight-fill" style="width:${w}%"></div></div>
+      </div>
+      <div style="display:flex;align-items:center">
+        <div class="fund-value">
+          <div class="fund-amount">${f.value > 0 ? '₺' + f.value.toLocaleString('tr-TR') : '—'}</div>
+          <div class="fund-weight">%${w} ağırlık</div>
+        </div>
+        <button class="del-btn" onclick="removeFund('${f.code}')">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getBasketContext() {
+  if (funds.length === 0) return 'Kullanıcının sepeti boş.';
+  return 'Kullanıcının TEFAS fon sepeti:\n' + funds.map(f =>
+    `- ${f.code} (${f.name}, ${f.cat}): ₺${f.value > 0 ? f.value.toLocaleString('tr-TR') : '0'}`
+  ).join('\n');
+}
+
+const SYSTEM_PROMPT = `Sen bir TEFAS fon yatırım uzmanısın. 2015-2025 arası Türkiye fon piyasası bilgine sahipsin.
+
+Tarihsel bilgin:
+- 2018 kriz: Altın +%68, Hisse -%34, kur şoku
+- 2019: Normalleşme, hisse +%42
+- 2020 Covid: Altın +%42, Hisse -%22 sonra +%89
+- 2021-22 enflasyon: Altın +%127, Para piyasası +%45
+- 2023 ortodoks: Para piyasası +%52, Tahvil +%38
+- 2024: Hisse +%78, Altın +%44
+- 2025: Faiz indirimleri başladı, hisse iyimserliği
+
+Mevsimsel pattern:
+- Altın: Haziran-Eylül güçlü, Mart-Kasım zayıf
+- Hisse: Ocak-Mart ve Eylül-Aralık güçlü, Mayıs-Haziran zayıf
+- Tahvil: Ocak, Nisan, Ekim-Aralık güçlü
+
+Bugünün tarihi: ${new Date().toLocaleDateString('tr-TR')}
+
+Kısa, net ve pratik yanıtlar ver. Türkçe yaz. Sepet varsa ona özel yorum yap.`;
+
+async function callClaude(userMsg) {
+  const basket = getBasketContext();
+  const res = await fetch(CLAUDE_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content: basket + '\n\nSoru: ' + userMsg }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || 'Yanıt alınamadı.';
+}
+
+function addMsg(text, isUser) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isUser ? 'msg-user' : 'msg-ai');
+  div.textContent = text;
+  const msgs = document.getElementById('aiMessages');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  await askAI(q);
+}
+
+async function askAI(q) {
+  showTabByIndex(5);
+  addMsg(q, true);
+  const loadDiv = document.createElement('div');
+  loadDiv.className = 'msg msg-ai';
+  loadDiv.innerHTML = '<span class="loading"></span> Analiz ediliyor...';
+  document.getElementById('aiMessages').appendChild(loadDiv);
+  try {
+    const answer = await callClaude(q);
+    loadDiv.textContent = answer;
+  } catch(e) {
+    loadDiv.textContent = 'Hata: ' + e.message;
+  }
+}
+
+async function getAIAlerts() {
+  const btn = document.querySelector('#tab-alerts .btn-secondary');
+  btn.textContent = '⏳ Yükleniyor...';
+  btn.disabled = true;
+  try {
+    const answer = await callClaude('Sepetime ve bu aya özgü uyarılar ver. Al/Sat/Bekle sinyalleri ver.');
+    document.getElementById('aiAlertResult').innerHTML = `<div class="alert alert-info" style="margin-top:12px"><div class="alert-title">🤖 AI Analizi</div><div class="alert-text">${answer.replace(/\n/g,'<br>')}</div></div>`;
+  } catch(e) {
+    document.getElementById('aiAlertResult').innerHTML = `<div class="alert alert-warn" style="margin-top:12px"><div class="alert-title">Hata</div><div class="alert-text">${e.message}</div></div>`;
+  }
+  btn.textContent = '🤖 AI ile Sepetime Özel Uyarı Al';
+  btn.disabled = false;
+}
+
+load();
+</script>
+</body>
+</html>
